@@ -59,6 +59,42 @@ def _looks_like_mfa(line: str) -> bool:
     return any(m in low for m in _MFA_MARKERS)
 
 
+def _session_rejected(blob: str) -> bool:
+    low = blob.lower()
+    return "authentication required" in low or "(421)" in low
+
+
+def _cookie_dir() -> Path:
+    path = Path.home() / ".pyicloud"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _clear_cookie_dir(path: Path) -> None:
+    if not path.is_dir():
+        return
+    for child in path.iterdir():
+        if child.is_file():
+            try:
+                child.unlink()
+            except OSError:
+                pass
+
+
+def _supports_flag(icloudpd: str, flag: str) -> bool:
+    try:
+        proc = subprocess.run(
+            [icloudpd, "--help"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return flag in f"{proc.stdout}\n{proc.stderr}"
+
+
 def submit_mfa(code: str) -> None:
     text = "".join(c for c in code if c.isdigit())
     if len(text) < 4:
@@ -97,6 +133,7 @@ def run_download(
     start, end, label = _period(year, month)
     dest_path = Path(dest).expanduser()
     dest_path.mkdir(parents=True, exist_ok=True)
+    cookie_dir = _cookie_dir()
     cmd = [
         str(icloudpd),
         "--username",
@@ -107,6 +144,8 @@ def run_download(
         password,
         "--mfa-provider",
         "console",
+        "--cookie-directory",
+        str(cookie_dir),
         "--directory",
         str(dest_path),
         "--folder-structure",
@@ -118,90 +157,109 @@ def run_download(
         "--log-level",
         "info",
     ]
-    emit(
-        progress,
-        0,
-        None,
-        "prog.icloudAuth",
-        f"iCloud {label} : authentification…",
-        label=label,
-    )
-    proc = subprocess.Popen(
-        cmd,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-    )
-    with _lock:
-        _proc = proc
-    mfa_shown = False
-    lines: list[str] = []
-    got = 0
-    before = _count_media(dest_path)
-    try:
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            text = line.rstrip()
-            lines.append(text)
-            low = text.lower()
-            if _looks_like_mfa(text) and not mfa_shown:
-                mfa_shown = True
-                if patch:
-                    patch(mfa_needed=True)
-                emit(
-                    progress,
-                    got,
-                    None,
-                    "prog.icloudMfa",
-                    "Code demandé par Apple. Il s’affiche sur l’iPhone ou l’iPad. Saisissez-le dans Paramètres.",
-                )
-                continue
-            if "downloaded" in low or "would download" in low:
-                got += 1
-                if patch:
-                    patch(mfa_needed=False)
-                emit(
-                    progress,
-                    got,
-                    None,
-                    "prog.icloudGot",
-                    f"{got} fichier(s) reçu(s)",
-                    n=got,
-                )
-            elif "looking up" in low or "authenticat" in low:
-                emit(
-                    progress,
-                    got,
-                    None,
-                    "prog.icloudAuth",
-                    f"iCloud {label} : authentification…",
-                    label=label,
-                )
-        code = proc.wait()
-    finally:
+    if _supports_flag(str(icloudpd), "--ignore-indexing-state"):
+        cmd.append("--ignore-indexing-state")
+    retried = False
+    while True:
+        emit(
+            progress,
+            0,
+            None,
+            "prog.icloudAuth",
+            f"iCloud {label} : authentification…",
+            label=label,
+        )
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
         with _lock:
-            if _proc is proc:
-                _proc = None
-        if proc.stdin:
-            try:
-                proc.stdin.close()
-            except OSError:
-                pass
-    if patch:
-        patch(mfa_needed=False)
-    if code != 0:
+            _proc = proc
+        mfa_shown = False
+        lines: list[str] = []
+        got = 0
+        before = _count_media(dest_path)
+        try:
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                text = line.rstrip()
+                lines.append(text)
+                low = text.lower()
+                if _looks_like_mfa(text) and not mfa_shown:
+                    mfa_shown = True
+                    if patch:
+                        patch(mfa_needed=True)
+                    emit(
+                        progress,
+                        got,
+                        None,
+                        "prog.icloudMfa",
+                        "Code demandé par Apple. Il s’affiche sur l’iPhone ou l’iPad. Saisissez-le dans Paramètres.",
+                    )
+                    continue
+                if "downloaded" in low or "would download" in low:
+                    got += 1
+                    if patch:
+                        patch(mfa_needed=False)
+                    emit(
+                        progress,
+                        got,
+                        None,
+                        "prog.icloudGot",
+                        f"{got} fichier(s) reçu(s)",
+                        n=got,
+                    )
+                elif "looking up" in low or "authenticat" in low:
+                    emit(
+                        progress,
+                        got,
+                        None,
+                        "prog.icloudAuth",
+                        f"iCloud {label} : authentification…",
+                        label=label,
+                    )
+            code = proc.wait()
+        finally:
+            with _lock:
+                if _proc is proc:
+                    _proc = None
+            if proc.stdin:
+                try:
+                    proc.stdin.close()
+                except OSError:
+                    pass
+        if patch:
+            patch(mfa_needed=False)
+        blob = "\n".join(lines)
+        added = max(got, max(0, _count_media(dest_path) - before))
+        if code == 0 and added == 0 and _session_rejected(blob) and not retried:
+            _clear_cookie_dir(cookie_dir)
+            retried = True
+            emit(
+                progress,
+                0,
+                None,
+                "prog.icloudAuth",
+                f"iCloud {label} : session refusée, nouvelle connexion…",
+                label=label,
+            )
+            continue
+        break
+    if code != 0 or (added == 0 and _session_rejected(blob)):
         tail = "\n".join(lines[-12:]) or f"icloudpd a quitté ({code})"
-        blob = "\n".join(lines).lower()
-        if "setup is not complete" in blob or "authentication_failed" in blob:
+        low = blob.lower()
+        if _session_rejected(blob) or "setup is not complete" in low or "authentication_failed" in low:
             tail += (
-                "\n\nApple a accepté le compte, mais refuse l’accès web Photos.\n"
-                "Ouvrez https://www.icloud.com/photos, acceptez les conditions "
-                "si elles s’affichent, puis relancez le téléchargement."
+                "\n\nApple refuse la session web Photos (421).\n"
+                "Ouvrez https://www.icloud.com/photos avec l’Apple ID des paramètres, "
+                "acceptez les conditions si elles s’affichent, puis relancez. "
+                "Le code demandé sur l’iPhone se saisit dans Paramètres."
             )
         raise RuntimeError(tail)
-    added = max(got, max(0, _count_media(dest_path) - before))
     emit(
         progress,
         added,

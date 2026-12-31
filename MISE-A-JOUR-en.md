@@ -1,10 +1,17 @@
-# Galerie Médias 4.2 — update a site that is already installed
+# Galerie Médias 4.3 — update a site that is already installed
 
 Use this file when the site is already running. First install: [INSTALL-en.md](INSTALL-en.md).
 
 Other languages: [Français](MISE-A-JOUR-fr.md), [Español](MISE-A-JOUR-es.md), [Deutsch](MISE-A-JOUR-de.md).
 
-After the update, **Settings** shows **Galerie Médias 4.2** (also at the top left).
+After the update, **Settings** shows **Galerie Médias 4.3** (also at the top left).
+
+## What is new in 4.3
+
+- iCloud download: when Apple refuses the session (error 421), Settings says so instead of showing 0 photos. The saved session is cleared, then the site asks again for the code shown on the iPhone.
+- The iCloud tool is now 1.37. It continues when Apple says the library is still indexing.
+- A video sent to the television stays under 2 GB. Above that, the television stops playback.
+- Nothing to re-index. Photos, accounts and settings stay where they are.
 
 ## What is new in 4.2
 
@@ -56,7 +63,7 @@ After the update, **Settings** shows **Galerie Médias 4.2** (also at the top le
 5. Double-click `reparer-installation.bat` and wait until the window finishes.
 6. Double-click `ouvrir-galerie.bat`.
 7. In the browser: **Ctrl+F5**.
-8. Settings: **Galerie Médias 4.2**.
+8. Settings: **Galerie Médias 4.3**.
 
 There is no need to index everything again. The television also uses port **8766**: run `autoriser-parefeu.bat` once if the TV cannot see the site.
 
@@ -67,7 +74,7 @@ There is no need to index everything again. The television also uses port **8766
 3. Do not touch `Library/Application Support/GaleriePhotos`.
 4. Double-click `reparer-installation-mac.command`, or start `start-mac.command` again.
 5. Reload the page (Cmd+Shift+R).
-6. Settings: **Galerie Médias 4.2**.
+6. Settings: **Galerie Médias 4.3**.
 
 ## Linux
 
@@ -75,7 +82,7 @@ There is no need to index everything again. The television also uses port **8766
 2. Replace the program files in the same folder. Do not delete `~/.config/galerie-photos/` or `~/.cache/photo-library/`.
 3. Run `bash start-linux.sh` again (or `systemctl --user start photo-library.service`). If `REQUIS-en.md` changed, `start-linux.sh` updates the packages.
 4. Reload the page (**Ctrl+F5**).
-5. Settings: **Galerie Médias 4.2**. *(Optional: mount your video folder, e.g. `/mnt/cinema`, then configure it in **Settings → Cinema**.)*
+5. Settings: **Galerie Médias 4.3**. *(Optional: mount your video folder, e.g. `/mnt/cinema`, then configure it in **Settings → Cinema**.)*
 
 ## Do not
 

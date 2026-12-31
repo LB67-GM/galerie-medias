@@ -1,6 +1,6 @@
 # Galerie Médias — Voraussetzungen
 
-Version **4.2**. Andere Sprachen: [Français](REQUIS-fr.md), [English](REQUIS-en.md), [Español](REQUIS-es.md).
+Version **4.3**. Andere Sprachen: [Français](REQUIS-fr.md), [English](REQUIS-en.md), [Español](REQUIS-es.md).
 
 Installation Schritt für Schritt: [INSTALL-de.md](INSTALL-de.md).
 
@@ -31,7 +31,7 @@ onnxruntime>=1.19
 insightface>=0.7.3
 imageio-ffmpeg>=0.5
 python-multipart>=0.0.9
-icloudpd>=1.32.0,<2
+icloudpd>=1.37.0,<2
 reverse-geocoder>=1.5.1,<2
 scipy>=1.11
 ```

@@ -1,10 +1,17 @@
-# Galerie Médias 4.2 — mettre à jour un site déjà installé
+# Galerie Médias 4.3 — mettre à jour un site déjà installé
 
 Ce fichier sert si le site tourne déjà. Première installation : [INSTALL-fr.md](INSTALL-fr.md).
 
 Autres langues : [English](MISE-A-JOUR-en.md), [Español](MISE-A-JOUR-es.md), [Deutsch](MISE-A-JOUR-de.md).
 
-Après la mise à jour, l’onglet **Paramètres** affiche **Galerie Médias 4.2** (aussi en haut à gauche).
+Après la mise à jour, l’onglet **Paramètres** affiche **Galerie Médias 4.3** (aussi en haut à gauche).
+
+## Quoi de neuf en 4.3
+
+- Téléchargement iCloud : si Apple refuse la session (erreur 421), Paramètres le dit au lieu d’afficher 0 photo. La session enregistrée est effacée, puis le site redemande le code affiché sur l’iPhone.
+- L’outil iCloud passe en 1.37. Il continue lorsque Apple indique que la photothèque est encore en cours d’indexation.
+- Une vidéo envoyée à la télé reste sous 2 Go. Au-delà, la télé coupe la lecture.
+- Rien à réindexer. Photos, comptes et réglages ne bougent pas.
 
 ## Quoi de neuf en 4.2
 
@@ -56,7 +63,7 @@ Les **photos** et la **base** (visages, albums, comptes) ne bougent pas. On remp
 5. Double-cliquez `reparer-installation.bat` et laissez la fenêtre aller jusqu’à la fin.
 6. Double-cliquez `ouvrir-galerie.bat`.
 7. Dans le navigateur : **Ctrl+F5**.
-8. Paramètres : **Galerie Médias 4.2**.
+8. Paramètres : **Galerie Médias 4.3**.
 
 Inutile de tout réindexer. La télévision utilise aussi le port **8766** : `autoriser-parefeu.bat` une fois, si elle ne voit pas le site.
 
@@ -67,7 +74,7 @@ Inutile de tout réindexer. La télévision utilise aussi le port **8766** : `au
 3. Ne touchez pas à `Bibliothèque/Application Support/GaleriePhotos`.
 4. Double-clic `reparer-installation-mac.command`, ou relancez `start-mac.command`.
 5. Rechargez la page (Cmd+Shift+R).
-6. Paramètres : **Galerie Médias 4.2**.
+6. Paramètres : **Galerie Médias 4.3**.
 
 ## Linux
 
@@ -75,7 +82,7 @@ Inutile de tout réindexer. La télévision utilise aussi le port **8766** : `au
 2. Remplacez les fichiers du programme dans le même dossier. Ne supprimez pas `~/.config/galerie-photos/` ni `~/.cache/photo-library/`.
 3. Relancez `bash start-linux.sh` (ou `systemctl --user start photo-library.service`). Si `REQUIS-fr.md` a changé, `start-linux.sh` remet les paquets à jour.
 4. Rechargez la page (**Ctrl+F5**).
-5. Paramètres : **Galerie Médias 4.2**. *(Optionnel : montez votre dossier vidéo, par exemple `/mnt/cinema`, puis configurez-le dans **Paramètres → Cinéma**.)*
+5. Paramètres : **Galerie Médias 4.3**. *(Optionnel : montez votre dossier vidéo, par exemple `/mnt/cinema`, puis configurez-le dans **Paramètres → Cinéma**.)*
 
 ## À ne pas faire
 
